@@ -25,4 +25,4 @@ Non-Functional Requirements:
 - The inbuilt practice routines should always have randomised root notes
 - The inbuilt practice routines should include scale, arpegio, chromatic and bending practice routines
 - The in depth breakdown of the users practice should allow the user to easily track there performance over time
-- The in depth breakdown of the users practice should allow the user to look at
+- The in depth breakdown of the users practice should allow the user to look for outlier in there most recent practice results
