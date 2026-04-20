@@ -26,3 +26,20 @@ Non-Functional Requirements:
 - The inbuilt practice routines should include scale, arpegio, chromatic and bending practice routines
 - The in depth breakdown of the users practice should allow the user to easily track there performance over time
 - The in depth breakdown of the users practice should allow the user to look for outlier in there most recent practice results
+
+<!-- 
+Comments from SG
+
+- I'd say that handling permissions refusal is more of a NFR? It's not exactly providing any functionality... if you didn't have an error screen, would the functionality of the app be the same? It might be less usable, but the functionality would, I'd say, be the same. So I reckon this is a NFR
+
+- Good stuff describing the need to store the response times. Why do the response times get stored but the scores don't? (At least, that's my inference here, perhaps the scores are derived?) Remember, you need to imagine you've given these to a lazy third party who is going to implement exactly what you've asked for and nothing more. So if you don't specify storage of particular things, assume that they won't be.
+
+- Are you handling errors with notes? How? Not quite clear to me from this set of reqs.
+
+- Can a user modify any of the collected data (eg, delete routines) or is everything saved? I can understand either choice.
+
+- Can you be more specific about detection reliability? You said there are limits here (ie, if you're so far away from a note it's closer to a different note). So how will you know if you've met your criterion of reliability here?
+
+- Is there anything else you want to cover in terms of non-functional implementation. You've focused on musicology here, but what else does the app need to do to be 'nice' to use, if anything? (Think again of that lazy third party...)
+
+-->
