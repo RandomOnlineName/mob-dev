@@ -1,5 +1,6 @@
 package uk.ac.cardiff.alex.testaudio
 
+import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.os.Process
@@ -23,6 +24,7 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
     private val soundBuffer: ShortArray = ShortArray(sampleCount)
     private val maxPeaks: Int = 32//maximum number of analysed frequencies before it is considered noise
 
+    @SuppressLint("MissingPermission")//If the permissions callback functions then permissions will be check priory to using the microphone
     fun createRecorder(){
         if(!hasPermissionCallback.invoke()){
             throw IllegalStateException("create recorder was called before permissions were checked")

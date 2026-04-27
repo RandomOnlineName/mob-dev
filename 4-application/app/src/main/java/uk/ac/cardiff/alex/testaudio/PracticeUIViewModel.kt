@@ -3,11 +3,10 @@ package uk.ac.cardiff.alex.testaudio
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.random.Random
 import kotlin.text.equals
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 class PracticeUIViewModel() : ViewModel() {
     public val activeRoutine: MutableStateFlow<Routine?> = MutableStateFlow(null)
@@ -15,15 +14,16 @@ class PracticeUIViewModel() : ViewModel() {
     private val targetNoteNumber: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)//both index into noteNames Array
     private val targetScaleDegree: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)
     private val targetScaleRoot: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)
-    private val startTime: MutableStateFlow<Instant> = MutableStateFlow<Instant>(Instant.fromEpochSeconds(0L, 0))
+    private val startTime: MutableStateFlow<Instant> = MutableStateFlow<Instant>(Instant.EPOCH)
     private val completedTimeStamps: MutableStateFlow<MutableList<Instant>> =
-        MutableStateFlow<MutableList<Instant>>(MutableList<Instant>(0, { index -> Instant.DISTANT_PAST}))
+        MutableStateFlow<MutableList<Instant>>(MutableList<Instant>(0, { index -> Instant.EPOCH}))
     private val isRandom: MutableStateFlow<Boolean> = MutableStateFlow<Boolean>(true)
     private val durationSetting: MutableStateFlow<Duration> = MutableStateFlow<Duration>(Duration.SECONDS_15)
 
     public fun start(routine: Routine, isRandom: Boolean, durationSetting: Duration){
         activeRoutine.value = routine
-        startTime.value = Clock.System.now()
+        Instant.now()
+        startTime.value = Instant.now()
         setSettings(isRandom, durationSetting)
         if(!isRandom){
             targetScaleDegree.value = 0
@@ -41,7 +41,7 @@ class PracticeUIViewModel() : ViewModel() {
         targetNoteNumber.value = -1
         targetScaleRoot.value = -1
         targetScaleDegree.value = -1
-        completedTimeStamps.value = MutableList<Instant>(0, { index -> Instant.DISTANT_PAST})
+        completedTimeStamps.value = MutableList<Instant>(0, { index -> Instant.EPOCH})
     }
 
     public fun getTargetNoteNumber(): Int {
@@ -63,7 +63,7 @@ class PracticeUIViewModel() : ViewModel() {
         if(activeRoutine.value == null){
             return
         }
-        completedTimeStamps.value.add(Clock.System.now())
+        completedTimeStamps.value.add(Instant.now())
         createNewTarget()
     }
     private fun createNewTarget(){
