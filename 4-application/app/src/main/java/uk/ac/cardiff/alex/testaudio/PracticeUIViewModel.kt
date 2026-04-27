@@ -6,12 +6,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.random.Random
-import kotlin.text.equals
 
 class PracticeUIViewModel() : ViewModel() {
     public val activeRoutine: MutableStateFlow<Routine?> = MutableStateFlow(null)
-    public val targetNotePromptText: MutableStateFlow<String> = MutableStateFlow<String>("")
-    private val targetNoteNumber: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)//both index into noteNames Array
+    public val targetNotePromptText: MutableStateFlow<FormatedTemplateText> = MutableStateFlow<FormatedTemplateText>(FormatedTemplateText("", Pair(-1,-1), Pair(-1,-1), Pair(-1,-1)))
+    public val targetNoteNumber: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)//both index into noteNames Array
     private val targetScaleDegree: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)
     private val targetScaleRoot: MutableStateFlow<Int> = MutableStateFlow<Int>(-1)
     private val startTime: MutableStateFlow<Instant> = MutableStateFlow<Instant>(Instant.EPOCH)
@@ -37,7 +36,7 @@ class PracticeUIViewModel() : ViewModel() {
 
     public fun clear(){
         activeRoutine.value = null
-        targetNotePromptText.value = ""
+        targetNotePromptText.value = FormatedTemplateText("", Pair(-1,-1), Pair(-1,-1), Pair(-1,-1))
         targetNoteNumber.value = -1
         targetScaleRoot.value = -1
         targetScaleDegree.value = -1
@@ -50,6 +49,9 @@ class PracticeUIViewModel() : ViewModel() {
 
     public fun getScore(): Int {
         return completedTimeStamps.value.size
+    }
+    public fun getRoot(): Int {
+        return targetScaleRoot.value
     }
 
     public fun getCompletedTimestamps(): List<Instant>{
@@ -67,14 +69,21 @@ class PracticeUIViewModel() : ViewModel() {
         createNewTarget()
     }
     private fun createNewTarget(){
+        if(activeRoutine.value == null){
+            throw IllegalStateException("Active routine is null")
+        }
         if(isRandom.value){
-            var randomQuestionOutput = getRandomisedTextAndNote(activeRoutine.value!!)
-            while(randomQuestionOutput.second == targetNoteNumber.value){
-                randomQuestionOutput = getRandomisedTextAndNote(activeRoutine.value!!)
+            var randomRoot: Int = Random.nextInt(12)
+            val randomScaleDegree: Int = Random.nextInt(activeRoutine.value!!.offsets.size)
+            val randomGuitarString: Int = Random.nextInt(6)
+            while((randomRoot + activeRoutine.value!!.offsets[randomScaleDegree]) % 12 == targetNoteNumber.value){
+                randomRoot = Random.nextInt(12)
             }
-            targetNoteNumber.value = randomQuestionOutput.second
-            targetNotePromptText.value = randomQuestionOutput.first
+            var randomQuestionOutput = getTemplatedTextAndNote(activeRoutine.value!!, randomScaleDegree, randomRoot, randomGuitarString, isRandom.value)
+            targetNoteNumber.value = (randomRoot + activeRoutine.value!!.offsets[randomScaleDegree]) % 12
+            targetNotePromptText.value = randomQuestionOutput
         }else{
+            targetScaleDegree.value++
             if(targetScaleDegree.value >= activeRoutine.value!!.count || targetScaleRoot.value == -1){
                 var newRoot: Int = Random.nextInt(12)
                 while(targetScaleRoot.value == newRoot){
@@ -83,10 +92,9 @@ class PracticeUIViewModel() : ViewModel() {
                 targetScaleRoot.value = newRoot
                 targetScaleDegree.value = 0
             }
-            val orderQuestionOutput = getOrderedTextAndNote(activeRoutine.value!!, targetScaleDegree.value, targetScaleRoot.value)
-            targetNotePromptText.value = orderQuestionOutput.first
-            targetNoteNumber.value = orderQuestionOutput.second
-            targetScaleDegree.value++
+            val orderQuestionOutput = getTemplatedTextAndNote(activeRoutine.value!!, targetScaleDegree.value, targetScaleRoot.value, -1, isRandom.value)
+            targetNoteNumber.value = (targetScaleRoot.value + activeRoutine.value!!.offsets[targetScaleDegree.value]) % 12
+            targetNotePromptText.value = orderQuestionOutput
         }
     }
     class PracticeUIViewModelFactory() : ViewModelProvider.Factory {

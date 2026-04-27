@@ -38,9 +38,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import uk.ac.cardiff.alex.testaudio.Duration
+import uk.ac.cardiff.alex.testaudio.FormatedTemplateText
 import uk.ac.cardiff.alex.testaudio.Routine
-import uk.ac.cardiff.alex.testaudio.getRandomisedTextAndNote
+import uk.ac.cardiff.alex.testaudio.getTemplatedTextAndNote
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,14 +50,17 @@ import kotlin.time.Duration.Companion.seconds
 fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Duration, Boolean) -> Unit) {
     var loops: Int = 0
 
-    var randomisedText by remember { mutableStateOf("") }
+    var randomisedText by remember { mutableStateOf(FormatedTemplateText("", Pair(-1,-1),Pair(-1,-1),Pair(-1,-1))) }
 
     var selectedIsRandom by remember { mutableStateOf(true) }
     var selectedDuration by remember { mutableStateOf(Duration.SECONDS_15) }
 
     LaunchedEffect(Unit) {
         while(true) {
-            randomisedText = getRandomisedTextAndNote(routine).first
+            var randomRoot: Int = Random.nextInt(12)
+            val randomScaleDegree: Int = Random.nextInt(routine.offsets.size)
+            val randomGuitarString: Int = Random.nextInt(6)
+            randomisedText = getTemplatedTextAndNote(routine, randomRoot, randomScaleDegree, randomGuitarString, Random.nextBoolean())
             delay(1.seconds)
             loops++
         }
@@ -138,7 +143,7 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = randomisedText,
+                        text = getAnnotatedString(randomisedText),
                         fontWeight = FontWeight.Normal,
                         textAlign = TextAlign.Start,
                         style = MaterialTheme.typography.bodyLarge,

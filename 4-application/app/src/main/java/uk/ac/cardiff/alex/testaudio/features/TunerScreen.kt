@@ -2,6 +2,7 @@ package uk.ac.cardiff.alex.testaudio.features
 
 import android.annotation.SuppressLint
 import android.icu.text.DecimalFormat
+import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +28,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontListFontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.ac.cardiff.alex.testaudio.R
 import uk.ac.cardiff.alex.testaudio.RecorderService
 import uk.ac.cardiff.alex.testaudio.getNote
 import kotlin.math.absoluteValue
@@ -87,9 +94,9 @@ fun TunerDisplay(isValidNote: Boolean, note: Triple<String, Double, Double>, not
         Text(
             text = if (isValidNote) note.first else "Play Note",
             style = MaterialTheme.typography.displayLarge,
+            fontFamily = FontFamily(Font(R.font.notomusic, FontWeight.Normal)),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.height(64.dp)
         )
 
         Spacer(modifier = Modifier.height(8.dp))

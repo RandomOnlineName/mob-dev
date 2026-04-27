@@ -3,6 +3,7 @@ package uk.ac.cardiff.alex.testaudio
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.media.AudioRecord.STATE_INITIALIZED
 import android.os.Process
 import android.util.Log
 import com.github.psambit9791.jdsp.signal.peaks.FindPeak
@@ -91,7 +92,9 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
         if(!isThreadRunning)
             return
         isThreadRunning = false
-        getRecorder().stop()
+        if(getRecorder().state == STATE_INITIALIZED) {
+            getRecorder().stop()
+        }
         if(recordThread.isAlive){
             recordThread.join(1000)
         }

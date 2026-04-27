@@ -1,16 +1,17 @@
 package uk.ac.cardiff.alex.testaudio.features
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,14 +23,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import uk.ac.cardiff.alex.testaudio.Duration
 import uk.ac.cardiff.alex.testaudio.PracticeUIViewModel
+import uk.ac.cardiff.alex.testaudio.R
 import uk.ac.cardiff.alex.testaudio.RecorderService
 import uk.ac.cardiff.alex.testaudio.Routine
 import uk.ac.cardiff.alex.testaudio.getNote
@@ -44,6 +53,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
     val noteForgiveness = 0.12f;
 
     val text = practiceUIViewModel.targetNotePromptText.collectAsStateWithLifecycle()
+    val noteNumber = practiceUIViewModel.targetNoteNumber.collectAsStateWithLifecycle()
     val score = practiceUIViewModel.getScore()
 
     practiceUIViewModel.setSettings(isRandom, duration)
@@ -60,19 +70,20 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Column (modifier = Modifier.fillMaxSize()) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier
-                .align(Alignment.TopEnd)
+                .align(Alignment.End)
                 .padding(16.dp)
         ) {
+            Button(onClick = {practiceUIViewModel.completeNote()}, modifier = Modifier.size(20.dp, 15.dp), colors = ButtonColors(Color(0xFF00FF00))) {}
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .align(Alignment.TopStart),
+                    .align(Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Countdown — top left
@@ -149,20 +160,19 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                 .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Spacer(modifier = Modifier.height(56.dp))
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = text.value,
+                    text = getAnnotatedString(text.value),
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth()
                 )
+
             }
 
             TunerDisplay(
