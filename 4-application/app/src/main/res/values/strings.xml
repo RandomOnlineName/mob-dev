@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">mob-dev-portfolio</string>
+    <string name="app_name">Test Audio</string>
+    <string name="text_area">Placeholder Text</string>
 </resources>

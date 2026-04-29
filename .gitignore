@@ -4,6 +4,7 @@
 # Gradle files
 4-application/.gradle/
 4-application/build/
+4-application/app/build
 
 # Local configuration file (sdk path, etc)
 local.properties
