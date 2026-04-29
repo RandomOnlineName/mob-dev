@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Checklist
@@ -17,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.rememberNavController
+import androidx.room.Room
 import uk.ac.cardiff.alex.testaudio.ui.theme.TestAudioTheme
 
 enum class NavPage(val pageName: String, val icon: @Composable () -> Unit){
@@ -24,13 +24,15 @@ enum class NavPage(val pageName: String, val icon: @Composable () -> Unit){
     SCORE_PAGE("scores", { Icon(imageVector = Icons.Outlined.Assessment, contentDescription = "scores", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
     ROUTINES_PAGE("routines", { Icon(imageVector = Icons.Outlined.Checklist, contentDescription = "routines", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
     ROUTINE_PAGE("routine", {  }),
-    PRACTICE_PAGE("practice", {  })
+    PRACTICE_PAGE("practice", {  }),
+    RESULTS_PAGE("summary", {  })
 }
 
 class MainActivity() : ComponentActivity() {
     private lateinit var recorderService: RecorderService
     private lateinit var routineViewModel: RoutineViewModel
-    private val practiceViewModel: PracticeUIViewModel by viewModels { PracticeUIViewModel.PracticeUIViewModelFactory() }
+
+    private lateinit var scoreDatabaseModel: ScoreDatabaseViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,9 +48,14 @@ class MainActivity() : ComponentActivity() {
             RoutineViewModel.Factory(repository)
         )[RoutineViewModel::class.java]
 
+        val scoreDatabase = Room.databaseBuilder(applicationContext, ScoreDatabase::class.java, "score_database").build()
+        this.scoreDatabaseModel = ViewModelProvider(this,
+            ScoreDatabaseViewModel.Factory(ScoreRepository(scoreDatabase.scoreDao()))
+        )[ScoreDatabaseViewModel::class.java]
+
         setContent {
             TestAudioTheme{
-                AppScaffold(rememberNavController(), recorderService, routineViewModel, practiceViewModel, this::onPageChanged)
+                AppScaffold(rememberNavController(), recorderService, routineViewModel, scoreDatabaseModel, this::onPageChanged)
             }
         }
     }

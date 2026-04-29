@@ -24,10 +24,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import uk.ac.cardiff.alex.testaudio.features.PracticeScreen
+import uk.ac.cardiff.alex.testaudio.features.PracticeScreenState
+import uk.ac.cardiff.alex.testaudio.features.ResultsScreen
 import uk.ac.cardiff.alex.testaudio.features.RoutinePage
 import uk.ac.cardiff.alex.testaudio.features.RoutinesScreen
-import uk.ac.cardiff.alex.testaudio.features.ScoreScreen
+import uk.ac.cardiff.alex.testaudio.features.ScoresScreen
 import uk.ac.cardiff.alex.testaudio.features.TunerScreen
+import java.util.Date
 
 @Composable
 fun OnLifecycleEvent(onEvent: (owner: LifecycleOwner, event: Lifecycle.Event) -> Unit) {
@@ -56,16 +59,33 @@ fun onClickRoutine(id: Int, navController: NavHostController){
     navController.navigate(NavPage.ROUTINE_PAGE.pageName + "/" + id)
 }
 
-fun onStartRoutine(routine: Routine, duration: Duration, isRandom: Boolean, practiceViewModel: PracticeUIViewModel, navController: NavHostController){
-    Log.d("routine-ui", "routine started " + routine.id)
-
-    practiceViewModel.start(routine, isRandom, duration)
-
+fun onStartRoutine(routine: Routine, duration: Duration, isRandom: Boolean, navController: NavHostController){
     navController.navigate(NavPage.PRACTICE_PAGE.pageName + "/" + routine.id + "/" + duration.ordinal + "/" + isRandom)
 }
 
+fun onFinishedPracticeRoutine(navController: NavHostController, practiceScreenState: PracticeScreenState, scoreDatabase: ScoreDatabaseViewModel){
+    scoreDatabase.addScore(ScoreEntry(
+        uid = 0,
+        scoreTimestamp = Date.from(practiceScreenState.startTime),
+        routineId = practiceScreenState.activeRoutine.id,
+        scoreDurationOrdinal = practiceScreenState.durationSetting.ordinal,
+        scoreType = if (practiceScreenState.isRandom) "random" else "ordered",
+        scoreList = practiceScreenState.completedTimeStamps.map { instant -> (instant.toEpochMilli() - practiceScreenState.startTime.toEpochMilli()).toFloat()/1000.0f },
+        scoreTotal = practiceScreenState.completedTimeStamps.size
+    ))
+    navController.navigate(NavPage.RESULTS_PAGE.pageName + "/" + practiceScreenState.activeRoutine.id) {
+        popUpTo("${NavPage.PRACTICE_PAGE.pageName}/{routineId}/{durationOrdinal}/{isRandom}") {
+            inclusive = true
+        }
+    }
+}
+
+fun navigateToResultsPage(routineId: Int, navController: NavHostController){
+    navController.navigate(NavPage.RESULTS_PAGE.pageName + "/" + routineId)
+}
+
 @Composable
-fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, practiceViewModel: PracticeUIViewModel, changePageCallback: (String?) -> Unit, modifier: Modifier) {
+fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, changePageCallback: (String?) -> Unit, modifier: Modifier) {
     NavHost(navController, startDestination = NavPage.TUNER_PAGE.pageName) {
         composable(route = NavPage.TUNER_PAGE.pageName) {
             TunerScreen(recorderService)
@@ -78,7 +98,9 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
         }
 
         composable(route = NavPage.SCORE_PAGE.pageName) {
-            ScoreScreen()
+            ScoresScreen(routineViewModel, scoreDatabase, { routineId ->
+                navigateToResultsPage(routineId, navController)
+            })
         }
 
         composable(
@@ -87,7 +109,7 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
         ) { backStackEntry ->
             val routineId = backStackEntry.arguments?.getInt("routineId") ?: 0
             RoutinePage(routine = routineViewModel.getRoutine(routineId), { startingRoutineID, duration, isRandom ->
-                onStartRoutine(startingRoutineID, duration, isRandom, practiceViewModel, navController)
+                onStartRoutine(startingRoutineID, duration, isRandom, navController)
             })
         }
 
@@ -98,7 +120,18 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
             val routineId: Int = backStackEntry.arguments?.getInt("routineId") ?: 0
             val duration: Duration = Duration.entries[backStackEntry.arguments?.getInt("durationOrdinal") ?: 0]
             val isRandom: Boolean = backStackEntry.arguments?.getBoolean("isRandom") ?: false
-            PracticeScreen(routine = routineViewModel.getRoutine(routineId), duration, isRandom, recorderService, practiceViewModel)
+            PracticeScreen(routine = routineViewModel.getRoutine(routineId), duration, isRandom, recorderService,
+                { practiceUIState -> onFinishedPracticeRoutine(navController, practiceUIState, scoreDatabase) })
+        }
+
+        composable(
+            route = "${NavPage.RESULTS_PAGE.pageName}/{routineId}",
+            arguments = listOf(navArgument("routineId") {type = NavType.IntType})
+        ) { backStackEntry ->
+            val routineId: Int = backStackEntry.arguments?.getInt("routineId") ?: 0
+            ResultsScreen(
+                routineId = routineId, scoreDatabase
+            )
         }
 
         navController.addOnDestinationChangedListener { controller, destination, bundle ->  changePageCallback(destination.route)}
@@ -106,7 +139,7 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
 }
 
 @Composable
-fun AppScaffold(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, practiceViewModel: PracticeUIViewModel, changePageCallback: (String?) -> Unit) {
+fun AppScaffold(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, changePageCallback: (String?) -> Unit) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
 
     val currentScreen = navBackStackEntry?.destination?.route
@@ -116,20 +149,24 @@ fun AppScaffold(navController: NavHostController, recorderService: RecorderServi
     Scaffold(modifier = Modifier.fillMaxSize())
     { innerPadding ->
         Scaffold(bottomBar = {
-            NavigationBar () {
+            NavigationBar() {
                 navOptions.forEach { page ->
                     NavigationBarItem(
                         label = { Text(page.pageName) },
                         selected = currentScreen == page.pageName,
                         onClick = {
-                            navController.navigate(page.pageName)
+                            navController.navigate(page.pageName) {
+                                popUpTo("${NavPage.PRACTICE_PAGE.pageName}/{routineId}/{durationOrdinal}/{isRandom}") {
+                                    inclusive = true
+                                }
+                            }
                         },
                         icon = page.icon
                     )
                 }
             }
         }, modifier = Modifier.padding(0.dp, innerPadding.calculateTopPadding(), 0.dp, 0.dp)) { qwerty ->
-            AppNavGraph(navController, recorderService, routineViewModel, practiceViewModel, changePageCallback, Modifier.padding(qwerty))
+            AppNavGraph(navController, recorderService, routineViewModel, scoreDatabase, changePageCallback, Modifier.padding(qwerty))
         }
     }
 }

@@ -1,11 +1,11 @@
 package uk.ac.cardiff.alex.testaudio.features
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,49 +25,127 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import uk.ac.cardiff.alex.testaudio.Duration
-import uk.ac.cardiff.alex.testaudio.PracticeUIViewModel
-import uk.ac.cardiff.alex.testaudio.R
+import uk.ac.cardiff.alex.testaudio.FormatedTemplateText
 import uk.ac.cardiff.alex.testaudio.RecorderService
 import uk.ac.cardiff.alex.testaudio.Routine
 import uk.ac.cardiff.alex.testaudio.getNote
+import uk.ac.cardiff.alex.testaudio.getTemplatedTextAndNote
 import uk.ac.cardiff.alex.testaudio.noteNames
+import java.time.Instant
+import kotlin.math.absoluteValue
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.random.Random
 
 
+data class PracticeScreenState(
+    val activeRoutine: Routine,
+    var targetNotePromptText: FormatedTemplateText,
+    var targetNoteNumber: Int,
+    var targetScaleDegree: Int,
+    var targetScaleRoot: Int,
+    var startTime: Instant,
+    var completedTimeStamps: MutableList<Instant>,
+    var isRandom: Boolean,
+    var durationSetting: Duration,
+){
+    public fun testNote(note: Triple<String, Double, Double>, tolerance: Float): Boolean{
+        return (note.first.equals(noteNames[targetNoteNumber]) && note.second.absoluteValue <= tolerance)
+    }
+
+    public fun completeNote(){
+        completedTimeStamps.add(Instant.now())
+        createNewTarget()
+    }
+
+    public fun createNewTarget(){
+        if(isRandom){
+            var randomRoot: Int = Random.nextInt(12)
+            val randomScaleDegree: Int = Random.nextInt(activeRoutine.offsets.size)
+            val randomGuitarString: Int = Random.nextInt(6)
+            while((randomRoot + activeRoutine.offsets[randomScaleDegree]) % 12 == targetNoteNumber){
+                randomRoot = Random.nextInt(12)
+            }
+            var randomQuestionOutput = getTemplatedTextAndNote(activeRoutine, randomScaleDegree, randomRoot, randomGuitarString, isRandom)
+            targetNoteNumber = (randomRoot + activeRoutine.offsets[randomScaleDegree]) % 12
+            targetNotePromptText = randomQuestionOutput
+        }else{
+            targetScaleDegree++
+            if(targetScaleDegree >= activeRoutine.count || targetScaleRoot == -1){
+                var newRoot: Int = Random.nextInt(12)
+                while(targetScaleRoot == newRoot){
+                    newRoot = Random.nextInt(12)
+                }
+                targetScaleRoot = newRoot
+                targetScaleDegree = 0
+            }
+            val orderQuestionOutput = getTemplatedTextAndNote(activeRoutine, targetScaleDegree, targetScaleRoot, -1, isRandom)
+            targetNoteNumber = (targetScaleRoot + activeRoutine.offsets[targetScaleDegree]) % 12
+            targetNotePromptText = orderQuestionOutput
+        }
+    }
+}
 @Composable
-fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, recorderService: RecorderService, practiceUIViewModel: PracticeUIViewModel) {
+fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, recorderService: RecorderService, finishedPracticeCallback: (PracticeScreenState) -> Unit) {
+    val practiceScreenStateFlow: MutableStateFlow<PracticeScreenState> = remember {
+        val mutableState = MutableStateFlow(PracticeScreenState(
+            activeRoutine = routine,
+            targetNotePromptText = FormatedTemplateText("", Pair(-1,-1), Pair(-1,-1), Pair(-1,-1)),
+            targetNoteNumber = -1,
+            targetScaleDegree = -1,
+            targetScaleRoot = -1,
+            startTime = Instant.now(),
+            completedTimeStamps = mutableListOf(),
+            isRandom = isRandom,
+            durationSetting = duration,
+        ))
+        mutableState.value.createNewTarget()
+        return@remember mutableState
+    }
+
+    val practiceScreenState by practiceScreenStateFlow.collectAsState()
+
     val frequency = recorderService.getViewModel().estimateFrequency.collectAsStateWithLifecycle()
     val note = getNote(frequency.value, true)
     val isValidNote = !note.second.isNaN()
     val noteForgiveness = 0.12f;
 
-    val text = practiceUIViewModel.targetNotePromptText.collectAsStateWithLifecycle()
-    val noteNumber = practiceUIViewModel.targetNoteNumber.collectAsStateWithLifecycle()
-    val score = practiceUIViewModel.getScore()
+    val text = practiceScreenState.targetNotePromptText
+    val noteNumber = practiceScreenState.targetNoteNumber
+    val score = practiceScreenState.completedTimeStamps.size
 
-    practiceUIViewModel.setSettings(isRandom, duration)
-    if(practiceUIViewModel.testNote(note, noteForgiveness) && isValidNote){
-        practiceUIViewModel.completeNote()
+    if(practiceScreenState.testNote(note, noteForgiveness) && isValidNote){
+        practiceScreenStateFlow.update { state ->
+            val newState = state.copy()
+            newState.completeNote()
+            return@update newState
+        }
     }
 
     var timeRemaining by remember { mutableStateOf(duration.count) }
-    LaunchedEffect(duration.count) {
+    var timeRemainingCount by remember { mutableStateOf(0) }
+    LaunchedEffect(routine) {
         timeRemaining = duration.count
+        timeRemainingCount = 0
         while (timeRemaining > 0) {
-            delay(1000L)
-            timeRemaining--
+            timeRemainingCount++
+            val currentTime = Instant.now()
+            val timeSinceStart = currentTime.toEpochMilli() - practiceScreenState.startTime.toEpochMilli()
+            delay(max((timeRemainingCount * 1000) - timeSinceStart, 0))
+
+            timeRemaining = duration.count - (timeSinceStart/1000.0f).roundToInt()
+            if(timeRemaining <= 0){
+                finishedPracticeCallback(practiceScreenState)
+            }
         }
     }
 
@@ -78,7 +157,15 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                 .align(Alignment.End)
                 .padding(16.dp)
         ) {
-            Button(onClick = {practiceUIViewModel.completeNote()}, modifier = Modifier.size(20.dp, 15.dp), colors = ButtonColors(Color(0xFF00FF00))) {}
+            Button(onClick = {
+                practiceScreenStateFlow.update { state ->
+                    val newState = state.copy()
+                    newState.completeNote()
+                    return@update newState
+                }
+            }, modifier = Modifier.size(20.dp, 15.dp), colors = ButtonColors(Color(0xFF00FF00), Color(0xFF00AA00), Color(0xFF00FF00), Color(0xFF00FF00))) {
+                Text("Debug Score Button")
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -165,11 +252,12 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = getAnnotatedString(text.value),
-                    style = MaterialTheme.typography.displayMedium,
+                    text = getAnnotatedString(text),
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.primary,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -183,7 +271,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
             )
 
             Text(
-                text = "Debug hint: ${noteNames[practiceUIViewModel.getTargetNoteNumber()]}",
+                text = "Debug hint: ${noteNames[practiceScreenState.targetNoteNumber]}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )

@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import uk.ac.cardiff.alex.testaudio.Duration
@@ -55,9 +56,9 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
     var selectedIsRandom by remember { mutableStateOf(true) }
     var selectedDuration by remember { mutableStateOf(Duration.SECONDS_15) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(routine) {
         while(true) {
-            var randomRoot: Int = Random.nextInt(12)
+            val randomRoot: Int = Random.nextInt(12)
             val randomScaleDegree: Int = Random.nextInt(routine.offsets.size)
             val randomGuitarString: Int = Random.nextInt(6)
             randomisedText = getTemplatedTextAndNote(routine, randomRoot, randomScaleDegree, randomGuitarString, Random.nextBoolean())
@@ -148,7 +149,8 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                         textAlign = TextAlign.Start,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.fillMaxWidth()
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

@@ -134,12 +134,7 @@ private fun EntryCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-//                Spacer(modifier = Modifier.height(2.dp))
-//                Text(
-//                    text = routine.subtitle,
-//                    style = MaterialTheme.typography.labelMedium,
-//                    color = MaterialTheme.colorScheme.primary
-//                )
+
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = routine.description,
