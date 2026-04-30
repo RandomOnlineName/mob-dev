@@ -1,6 +1,7 @@
 package uk.ac.cardiff.alex.testaudio
 
 import android.util.Log
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
@@ -70,8 +71,8 @@ fun navigateToResultsPage(routineId: Int, navController: NavHostController){
 }
 
 @Composable
-fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, changePageCallback: (String?) -> Unit) {
-    NavHost(navController, startDestination = NavPage.TUNER_PAGE.pageName) {
+fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, modifier: Modifier = Modifier, changePageCallback: (String?) -> Unit) {
+    NavHost(navController, startDestination = NavPage.TUNER_PAGE.pageName, modifier = modifier) {
         composable(route = NavPage.TUNER_PAGE.pageName) {
             TunerScreen(recorderService)
         }
@@ -135,9 +136,9 @@ fun AppScaffold(navController: NavHostController, recorderService: RecorderServi
 
     val navOptions: List<NavPage> = listOf(NavPage.ROUTINES_PAGE, NavPage.SCORE_PAGE, NavPage.TUNER_PAGE, NavPage.SETTINGS_PAGE)
 
-    Scaffold(modifier = Modifier.fillMaxSize())
-    { innerPadding ->
-        Scaffold(bottomBar = {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
             NavigationBar() {
                 navOptions.forEach { page ->
                     NavigationBarItem(
@@ -154,8 +155,17 @@ fun AppScaffold(navController: NavHostController, recorderService: RecorderServi
                     )
                 }
             }
-        }, modifier = Modifier.padding(0.dp, innerPadding.calculateTopPadding(), 0.dp, 0.dp)) { qwerty ->
-            AppNavGraph(navController, recorderService, routineViewModel, scoreDatabase, changePageCallback)
         }
+    ) { innerPadding ->
+        AppNavGraph(
+            navController = navController,
+            recorderService = recorderService,
+            routineViewModel = routineViewModel,
+            scoreDatabase = scoreDatabase,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+            changePageCallback = changePageCallback
+        )
     }
 }
