@@ -2,7 +2,6 @@ package uk.ac.cardiff.alex.testaudio.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Vibrant Teal & Indigo Palette
 val primaryLight = Color(0xFF00696D)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFF6FF6FB)
@@ -69,7 +68,7 @@ val inverseSurfaceDark = Color(0xFFDEE3E3)
 val inverseOnSurfaceDark = Color(0xFF2B3232)
 val inversePrimaryDark = Color(0xFF00696D)
 
-// Surface Container Variants
+
 val surfaceDimLight = Color(0xFFD5DBDB)
 val surfaceBrightLight = Color(0xFFF4FAFA)
 val surfaceContainerLowestLight = Color(0xFFFFFFFF)

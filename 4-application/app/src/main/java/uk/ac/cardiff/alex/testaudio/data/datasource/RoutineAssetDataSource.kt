@@ -12,9 +12,9 @@ class RoutineAssetDataSource(private val context: Context) {
 
     suspend fun loadRoutines(): List<Routine> = withContext(Dispatchers.IO) {
         val jsonString = context.assets
-            .open("routines.json")       // opens the file from assets/
+            .open("routines.json")
             .bufferedReader()
-            .use { it.readText() }    // reads and closes the stream
+            .use { it.readText() }
 
         json.decodeFromString<List<Routine>>(jsonString)
     }

@@ -74,13 +74,13 @@ class ScoreRepository(private val dao: ScoreDao) {
 abstract class ScoreDao : BaseScoreDao {
 
     @Query("SELECT * FROM ScoreEntry WHERE routine_id == (:requestedRoutineId)")
-    abstract override fun getAllScoreForRoutine(requestedRoutineId: Int): Flow<List<ScoreEntry>>  // Flow, not List
+    abstract override fun getAllScoreForRoutine(requestedRoutineId: Int): Flow<List<ScoreEntry>>
 
     @Query("SELECT * FROM ScoreEntry")
-    abstract override fun getAllScores(): Flow<List<ScoreEntry>>  // Flow, not List
+    abstract override fun getAllScores(): Flow<List<ScoreEntry>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    abstract override suspend fun insertScore(scoreEntry: ScoreEntry)  // suspend for writes
+    abstract override suspend fun insertScore(scoreEntry: ScoreEntry)
 }
 
 @Database(entities = [ScoreEntry::class], version = 1)

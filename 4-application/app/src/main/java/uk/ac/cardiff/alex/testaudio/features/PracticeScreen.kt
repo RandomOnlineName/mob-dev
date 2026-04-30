@@ -172,7 +172,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                     .align(Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Countdown — top left
+
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.width(64.dp)
@@ -193,7 +193,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                     )
                 }
 
-                // Routine title + mode — top center
+
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -214,7 +214,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                     )
                 }
 
-                // Score badge — top right (mirrors countdown width for balance)
+
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,

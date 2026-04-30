@@ -142,7 +142,6 @@ fun ResultsScreen(
     }
 }
 
-//chart
 @Composable
 private fun GroupCard(
     group: GroupSummary,

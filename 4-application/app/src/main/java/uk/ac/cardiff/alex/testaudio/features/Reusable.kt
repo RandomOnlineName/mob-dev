@@ -113,9 +113,6 @@ fun InfoIconButton(onClick: () -> Unit) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Popup dialog
-// ─────────────────────────────────────────────────────────────
 @Composable
 fun InfoPopup(onDismiss: () -> Unit) {
     Dialog(

@@ -212,7 +212,6 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                         )
                     )
 
-                    // Tick labels
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween

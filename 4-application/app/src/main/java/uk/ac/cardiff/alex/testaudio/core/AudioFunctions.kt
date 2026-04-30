@@ -56,9 +56,8 @@ fun evaluateFundamental(freq: Double, peaks: IntArray, frequencies: DoubleArray,
     for (peak: Int in peaks) {
         val frequencyFraction: Double = frequencies[peak] / freq
         var decimalPart: Double = frequencyFraction - frequencyFraction.roundToInt()
-//        if(frequencies[peak] <= freq){
-//            decimalPart = 0.5
-//        }
+
+
         total += abs(decimalPart) * magnitudes[peak] / max(log2(frequencyFraction), 1.0)
     }
     return total

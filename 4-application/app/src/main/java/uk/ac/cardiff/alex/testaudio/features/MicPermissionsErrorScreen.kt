@@ -58,12 +58,11 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
                 .padding(horizontal = 32.dp)
         ) {
 
-            // ── Icon area ──────────────────────────────────────────────
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(140.dp)
             ) {
-                // Outer pulse ring
+
                 Box(
                     modifier = Modifier
                         .size(120.dp)
@@ -71,7 +70,6 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
                         .background(Color(0xFFEF4444))
                 )
 
-                // Static ring border
                 Box(
                     modifier = Modifier
                         .size(96.dp)
@@ -86,7 +84,6 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
                         .background(Color(0xFF1E1B2E))
                 )
 
-                // Mic-off icon
                 Icon(
                     imageVector = Icons.Outlined.MicOff,
                     contentDescription = "Microphone disabled",
@@ -97,7 +94,6 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // ── Headline ───────────────────────────────────────────────
             Text(
                 text = "Microphone Access\nRequired",
                 style = MaterialTheme.typography.headlineMedium.copy(
@@ -111,7 +107,6 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // ── Body copy ──────────────────────────────────────────────
             Text(
                 text = "This feature needs access to your microphone to work. Please grant permission to continue.",
                 style = MaterialTheme.typography.bodyMedium.copy(
@@ -123,13 +118,12 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
 
             Spacer(modifier = Modifier.height(36.dp))
 
-            // ── Primary CTA button ─────────────────────────────────────
             Button(
                 onClick = requestPermissionsCallback,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                //shape = RectangleShape(14.dp),
+
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFEF4444),
                     contentColor = Color.White
@@ -154,7 +148,6 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Info hint ──────────────────────────────────────────────
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
