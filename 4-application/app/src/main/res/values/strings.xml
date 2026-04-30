@@ -52,7 +52,7 @@
     <string name="results_stat_avg_gap">Avg gap time</string>
     <string name="results_stat_avg_score">Avg score</string>
     <string name="results_stat_attempts">Attempts</string>
-    <string name="results_chart_title">Avg gap time over entries</string>
+    <string name="results_chart_title">Average score over attempts</string>
 
     <!-- RoutineScreen -->
     <string name="routine_top_bar_title">Routine</string>
