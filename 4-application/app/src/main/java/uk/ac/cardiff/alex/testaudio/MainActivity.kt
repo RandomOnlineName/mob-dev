@@ -93,7 +93,7 @@ class MainActivity() : ComponentActivity() {
 
     private fun setContentMainNavigationContent(){
         setContent {
-            TestAudioTheme{
+            TestAudioTheme(dynamicColor = false) {
                 AppScaffold(rememberNavController(), recorderService, routineViewModel, scoreDatabaseModel, this::onPageChanged)
             }
         }
