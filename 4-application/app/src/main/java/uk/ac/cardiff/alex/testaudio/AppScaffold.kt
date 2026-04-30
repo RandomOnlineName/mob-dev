@@ -120,7 +120,7 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
         ) { backStackEntry ->
             val routineId: Int = backStackEntry.arguments?.getInt("routineId") ?: 0
             ResultsScreen(
-                routineId = routineId, scoreDatabase
+                routine = routineViewModel.getRoutine(routineId), scoreDatabase,
             )
         }
 

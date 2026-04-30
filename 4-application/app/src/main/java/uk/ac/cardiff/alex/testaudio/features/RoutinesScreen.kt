@@ -7,8 +7,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import uk.ac.cardiff.alex.testaudio.R
 import uk.ac.cardiff.alex.testaudio.data.repo.Routine
 import uk.ac.cardiff.alex.testaudio.ui.components.RoutineEntryCard
 import uk.ac.cardiff.alex.testaudio.ui.components.RoutineScreenContainer
@@ -22,7 +24,7 @@ fun RoutinesScreen(
     val routinesState by routineViewModel.routineState.collectAsState()
 
     RoutineScreenContainer(
-        title = "Routines",
+        title = stringResource(R.string.routines_title),
         routineState = routinesState,
         onRetry = routineViewModel::loadItems
     ) {

@@ -10,9 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uk.ac.cardiff.alex.testaudio.R
 import uk.ac.cardiff.alex.testaudio.ui.viewmodel.FrequenciesViewModel
 import kotlin.math.roundToInt
 
@@ -73,15 +75,15 @@ private fun SettingsEditor(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Recorder Settings") },
-                navigationIcon = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
                 actions = {
                     TextButton(
                         enabled = allValid,
                         onClick = {
                             onSave(RecorderSettings(fourierSize, sampleCount, maxPeaksInt!!, stdDevFloat!!))
                         }
-                    ) { Text("Save") }
+                    ) { Text(stringResource(R.string.settings_save)) }
                 }
             )
         }
@@ -93,38 +95,38 @@ private fun SettingsEditor(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            SettingsSection("Sample Size group: ${"%.2f".format(fourierSize.toFloat()/sampleRate.toFloat() * sampleCountRatio)}s") {
-                InfoText("That smaller this is, the fast a note will be registered but it may be less accurate (especially with noisy environment/microphones)")
+            SettingsSection(stringResource(R.string.settings_sample_size_group_value, "%.2f".format(fourierSize.toFloat()/sampleRate.toFloat() * sampleCountRatio))) {
+                InfoText(stringResource(R.string.settings_sample_size_info))
                 FourierSizePicker(selected = fourierSize, sampleRate = sampleRate, onSelected = {
                     fourierSize = it
                     sampleCount = (fourierSize * sampleCountRatio).roundToInt()
                 })
                 Text(
-                    "Recommended starting point is ${"%.2f".format((1 shl 14) / sampleRate.toFloat())}s",
+                    stringResource(R.string.settings_recommended_start, "%.2f".format((1 shl 14) / sampleRate.toFloat())),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            SettingsSection("Sample Size Multiplier : ${"%.2f".format(sampleCountRatio)}") {
-                InfoText("A multiplier for sampleSize. The higher this is, the better that some types of noise can be filtered out but it will increase the time taken to identify notes")
+            SettingsSection(stringResource(R.string.settings_multiplier_label, "%.2f".format(sampleCountRatio))) {
+                InfoText(stringResource(R.string.settings_multiplier_info))
                 FloatSettingsSlider(value = sampleCountRatio, 1.0f, 2.0f,
                     onValueChange = { sampleCount = (it * fourierSize).roundToInt() }
                 )
             }
 
-            SettingsSection("Max Peaks") {
-                InfoText("Maximum frequency peaks before the signal is treated as noise. Range: 1\u2013256. Increase decrease this to prevent filter out noise but, if it is too low, it can prevent note being identified")
+            SettingsSection(stringResource(R.string.settings_max_peaks_label)) {
+                InfoText(stringResource(R.string.settings_max_peaks_info))
                 ValidatedIntField(
-                    label = "Max Peaks", value = maxPeaksText,
+                    label = stringResource(R.string.settings_max_peaks_label), value = maxPeaksText,
                     isError = maxPeaksError,
-                    errorMessage = if (maxPeaksInt == null) "Enter a whole number." else "Must be between 1 and 256.",
+                    errorMessage = if (maxPeaksInt == null) stringResource(R.string.settings_error_whole_number) else stringResource(R.string.settings_error_max_peaks_range),
                     onValueChange = { maxPeaksText = it }
                 )
             }
 
-            SettingsSection("Threshold: $stdDevText") {
-                InfoText("How sensitive the pitch detection algorithm is relative to background noise 1.2 is most sensitive and 5.0 is least. Range: 1.2\u20135.0.")
+            SettingsSection(stringResource(R.string.settings_threshold_label, stdDevText)) {
+                InfoText(stringResource(R.string.settings_threshold_info))
                 if (!stdDevError) {
                     FloatSettingsSlider(value = stdDevFloat, 1.2f, 5.0f, onValueChange = { stdDevText = "%.2f".format(it) })
                 }
@@ -138,7 +140,7 @@ private fun SettingsEditor(
                 onClick  = {
                     onSave(RecorderSettings(fourierSize, sampleCount, maxPeaksInt!!, stdDevFloat!!))
                 }
-            ) { Text("Save Settings") }
+            ) { Text(stringResource(R.string.settings_save_button)) }
         }
     }
 }
@@ -155,7 +157,7 @@ private fun FourierSizePicker(selected: Int, sampleRate: Int, onSelected: (Int) 
             readOnly = true,
             value = "${"%.3f".format(selected.toFloat()/sampleRate.toFloat())}s",
             onValueChange = {},
-            label = { Text("Sample Size group") },
+            label = { Text(stringResource(R.string.settings_sample_size_group_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

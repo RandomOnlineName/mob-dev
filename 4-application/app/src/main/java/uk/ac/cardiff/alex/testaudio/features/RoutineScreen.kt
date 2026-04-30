@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +43,7 @@ import uk.ac.cardiff.alex.testaudio.data.repo.Duration
 import uk.ac.cardiff.alex.testaudio.core.FormatedTemplateText
 import uk.ac.cardiff.alex.testaudio.data.repo.Routine
 import uk.ac.cardiff.alex.testaudio.core.getTemplatedTextAndNote
+import uk.ac.cardiff.alex.testaudio.R
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
@@ -74,7 +76,7 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                     modifier = Modifier.fillMaxWidth(0.5f),
                     title = {
                         Text(
-                            "Routine",
+                            stringResource(R.string.routine_top_bar_title),
                             fontWeight = FontWeight.Bold
                         )
                     },
@@ -85,7 +87,7 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                 Button(onClick = {startPracticeRoutineCallback(routine, selectedDuration, selectedIsRandom)}, colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xAA18CC18)
                 )) {
-                    Text("Practice")
+                    Text(stringResource(R.string.routine_practice_button))
                 }
             }
         }
@@ -137,7 +139,7 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Examples",
+                        text = stringResource(R.string.routine_examples_label),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
@@ -169,15 +171,15 @@ fun RoutinePage(routine: Routine, startPracticeRoutineCallback: (Routine, Durati
                     horizontalAlignment = Alignment.Start
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(0.8f), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("In Order", style = MaterialTheme.typography.labelLarge, fontWeight = if (!selectedIsRandom) FontWeight.ExtraBold else FontWeight.Normal)
-                        Text("Random", style = MaterialTheme.typography.labelLarge, fontWeight = if (selectedIsRandom) FontWeight.ExtraBold else FontWeight.Normal)
+                        Text(stringResource(R.string.routine_mode_in_order), style = MaterialTheme.typography.labelLarge, fontWeight = if (!selectedIsRandom) FontWeight.ExtraBold else FontWeight.Normal)
+                        Text(stringResource(R.string.routine_mode_random), style = MaterialTheme.typography.labelLarge, fontWeight = if (selectedIsRandom) FontWeight.ExtraBold else FontWeight.Normal)
                     }
                     Switch(selectedIsRandom, {
                         isChecked -> selectedIsRandom = isChecked
                     })
 
                     Text(
-                        text = "Duration",
+                        text = stringResource(R.string.routine_duration_label),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f)

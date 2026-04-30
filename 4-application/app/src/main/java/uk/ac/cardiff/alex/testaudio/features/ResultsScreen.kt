@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +45,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.ac.cardiff.alex.testaudio.data.repo.Duration
 import uk.ac.cardiff.alex.testaudio.data.db.ScoreEntry
 import uk.ac.cardiff.alex.testaudio.ui.viewmodel.ScoreDatabaseViewModel
+import uk.ac.cardiff.alex.testaudio.R
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
 
 private fun averageNoteTime(entry: ScoreEntry): Double {
     val list = entry.scoreList
@@ -76,18 +79,18 @@ private data class GroupSummary(
 
 @Composable
 fun ResultsScreen(
-    routineId: Int,
+    routine: Routine,
     viewModel: ScoreDatabaseViewModel
 ) {
     val scores by viewModel.scores.collectAsStateWithLifecycle()
 
-    LaunchedEffect(routineId) {
+    LaunchedEffect(routine.id) {
         viewModel.loadScores()
     }
 
-    val groups: List<GroupSummary> = remember(scores, routineId) {
+    val groups: List<GroupSummary> = remember(scores, routine.id) {
         scores
-            .filter { it.routineId == routineId }
+            .filter { it.routineId == routine.id }
             .groupBy { it.scoreType to it.scoreDurationOrdinal }
             .map { (key, entries) ->
                 val sorted = entries.sortedBy { it.scoreTimestamp }
@@ -109,7 +112,7 @@ fun ResultsScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Text("No results yet for this routine.")
+            Text(stringResource(R.string.results_empty))
         }
         return
     }
@@ -122,7 +125,7 @@ fun ResultsScreen(
     ) {
         item {
             Text(
-                text = "Results",
+                text = "${routine.title} ${stringResource(R.string.results_title)}",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -164,12 +167,12 @@ private fun GroupCard(
             ) {
                 Column {
                     Text(
-                        text       = "Type: ${group.scoreType}",
+                        text       = stringResource(R.string.results_group_type, group.scoreType),
                         fontWeight = FontWeight.SemiBold,
                         fontSize   = 16.sp
                     )
                     Text(
-                        text     = "Duration: ${Duration.entries.get(group.scoreDurationOrdinal).optionsName}",
+                        text     = stringResource(R.string.results_group_duration, Duration.entries.get(group.scoreDurationOrdinal).optionsName),
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
                         color    = MaterialTheme.colorScheme.onSurfaceVariant
@@ -190,9 +193,9 @@ private fun GroupCard(
                 modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                StatCell(label = "Avg gap time", value = "%.2fs".format(group.avgGapTime))
-                StatCell(label = "Avg score",    value = "%.1f".format(group.avgScoreTotal))
-                StatCell(label = "Attempts",      value = group.entries.size.toString())
+                StatCell(label = stringResource(R.string.results_stat_avg_gap), value = "%.2fs".format(group.avgGapTime))
+                StatCell(label = stringResource(R.string.results_stat_avg_score),    value = "%.1f".format(group.avgScoreTotal))
+                StatCell(label = stringResource(R.string.results_stat_attempts),      value = group.entries.size.toString())
             }
 
             AnimatedVisibility(
@@ -205,7 +208,7 @@ private fun GroupCard(
                     HorizontalDivider()
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text       = "Avg gap time over entries",
+                        text       = stringResource(R.string.results_chart_title),
                         fontWeight = FontWeight.Medium,
                         fontSize   = 13.sp,
                         color      = MaterialTheme.colorScheme.onSurfaceVariant
@@ -334,7 +337,7 @@ private fun GapTimeLineChart(
         yValues.forEachIndexed { index, value ->
             val x = padLeft + chartW * index / (yValues.size - 1)
             val y = padTop  + chartH * (1f - (value - yMin) / yRange)
-            drawCircle(color = dotColor, radius = 4.dp.toPx(), center = Offset(x, y))
+            drawCircle(color = dotColor, radius = 3.dp.toPx(), center = Offset(x, y))
         }
     }
 }

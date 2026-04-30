@@ -1,4 +1,75 @@
 <resources>
     <string name="app_name">Test Audio</string>
     <string name="text_area">Placeholder Text</string>
+    <string name="settings_title">Recorder Settings</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_save_button">Save Settings</string>
+    <string name="settings_sample_size_group_label">Sample Size group</string>
+    <string name="settings_sample_size_group_value">Sample Size group: %s</string>
+    <string name="settings_sample_size_info">That smaller this is, the fast a note will be registered but it may be less accurate (especially with noisy environment/microphones)</string>
+    <string name="settings_recommended_start">Recommended starting point is %s</string>
+    <string name="settings_multiplier_label">Sample Size Multiplier : %s</string>
+    <string name="settings_multiplier_info">A multiplier for sampleSize. The higher this is, the better that some types of noise can be filtered out but it will increase the time taken to identify notes</string>
+    <string name="settings_max_peaks_label">Max Peaks</string>
+    <string name="settings_max_peaks_info">Maximum frequency peaks before the signal is treated as noise. Range: 1\u2013256. Increase decrease this to prevent filter out noise but, if it is too low, it can prevent note being identified</string>
+    <string name="settings_error_whole_number">Enter a whole number.</string>
+    <string name="settings_error_max_peaks_range">Must be between 1 and 256.</string>
+    <string name="settings_threshold_label">Threshold: %s</string>
+    <string name="settings_threshold_info">How sensitive the pitch detection algorithm is relative to background noise 1.2 is most sensitive and 5.0 is least. Range: 1.2\u20135.0.</string>
+    <string name="scores_title">Scores</string>
+    <string name="scores_attempts">attempts: %1$d</string>
+    <string name="scores_latest">Latest</string>
+    <string name="scores_label_score">Score</string>
+    <string name="scores_label_duration">Duration</string>
+    <string name="scores_label_type">Type</string>
+    <string name="scores_no_score">No score yet</string>
+    <string name="routines_title">Routines</string>
+    <string name="info_icon_content_description">Show info</string>
+    <string name="info_popup_text">For the best results, you can use a digital interface or a good quality microphone. The app will work but might be less reliable on a poor quality microphone. Adjust the settings to get the best experience\nwarning: note identification drains battery power</string>
+    <string name="info_popup_dismiss">Dismiss</string>
+
+    <!-- MicPermissionsErrorScreen -->
+    <string name="mic_error_content_description">Microphone disabled</string>
+    <string name="mic_error_title">Microphone Access\nRequired</string>
+    <string name="mic_error_message">This feature needs access to your microphone to work. Please grant permission to continue.</string>
+    <string name="mic_error_grant_button">Grant Microphone Access</string>
+    <string name="mic_error_settings_hint">If denied permanently, enable it in Settings → Apps → Permissions.</string>
+
+    <!-- PracticeScreen -->
+    <string name="practice_debug_score">Debug Score Button</string>
+    <string name="practice_seconds_label">sec</string>
+    <string name="practice_mode_random">Random</string>
+    <string name="practice_mode_ordered">Ordered</string>
+    <string name="practice_score_label">score</string>
+    <string name="practice_debug_hint">Debug hint: %1$s</string>
+
+    <!-- ResultsScreen -->
+    <string name="results_empty">No results yet for this routine.</string>
+    <string name="results_title">Results</string>
+    <string name="results_group_type">Type: %1$s</string>
+    <string name="results_group_duration">Duration: %1$s</string>
+    <string name="results_stat_avg_gap">Avg gap time</string>
+    <string name="results_stat_avg_score">Avg score</string>
+    <string name="results_stat_attempts">Attempts</string>
+    <string name="results_chart_title">Avg gap time over entries</string>
+
+    <!-- RoutineScreen -->
+    <string name="routine_top_bar_title">Routine</string>
+    <string name="routine_practice_button">Practice</string>
+    <string name="routine_examples_label">Examples</string>
+    <string name="routine_mode_in_order">In Order</string>
+    <string name="routine_mode_random">Random</string>
+    <string name="routine_duration_label">Duration</string>
+
+    <!-- TunerScreen -->
+    <string name="tuner_play_note">Play Note</string>
+    <string name="tuner_no_note_symbol">—</string>
+    <string name="tuner_flat_symbol">♭</string>
+    <string name="tuner_sharp_symbol">#</string>
+    <string name="tuner_scale_m50">-0.50</string>
+    <string name="tuner_scale_m25">-0.25</string>
+    <string name="tuner_scale_000">0.00</string>
+    <string name="tuner_scale_p25">+0.25</string>
+    <string name="tuner_scale_p50">+0.50</string>
 </resources>

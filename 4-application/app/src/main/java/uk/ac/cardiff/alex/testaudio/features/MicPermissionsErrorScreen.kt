@@ -30,10 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uk.ac.cardiff.alex.testaudio.R
 
 @Composable
 public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
@@ -86,7 +88,7 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
 
                 Icon(
                     imageVector = Icons.Outlined.MicOff,
-                    contentDescription = "Microphone disabled",
+                    contentDescription = stringResource(R.string.mic_error_content_description),
                     tint = Color(0xFFEF4444),
                     modifier = Modifier.size(40.dp)
                 )
@@ -95,7 +97,7 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
             Spacer(modifier = Modifier.height(28.dp))
 
             Text(
-                text = "Microphone Access\nRequired",
+                text = stringResource(R.string.mic_error_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 26.sp,
@@ -108,7 +110,7 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "This feature needs access to your microphone to work. Please grant permission to continue.",
+                text = stringResource(R.string.mic_error_message),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = Color(0xFF94A3B8),
                     textAlign = TextAlign.Center,
@@ -140,7 +142,7 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Grant Microphone Access",
+                    text = stringResource(R.string.mic_error_grant_button),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp
                 )
@@ -165,7 +167,7 @@ public fun MicPermissionsErrorScreen(requestPermissionsCallback: () -> Unit){
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "If denied permanently, enable it in Settings → Apps → Permissions.",
+                    text = stringResource(R.string.mic_error_settings_hint),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = Color(0xFF64748B),
                         lineHeight = 18.sp

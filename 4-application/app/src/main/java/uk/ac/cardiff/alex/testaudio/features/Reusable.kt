@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -106,7 +107,7 @@ fun InfoIconButton(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Filled.Info,
-            contentDescription = "Show info",
+            contentDescription = stringResource(R.string.info_icon_content_description),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(30.dp)
         )
@@ -133,9 +134,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                 ) {
 
                     Text(
-                        text = "For the best results, you can use a digital interface or a good quality microphone. " +
-                                "The app will work but might be less reliable on a poor quality microphone. Adjust the settings to get the best experience\n" +
-                                "warning: note identification drains battery power",
+                        text = stringResource(R.string.info_popup_text),
                         fontSize = 15.sp,
                         lineHeight = 23.sp,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -156,7 +155,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         )
                     ) {
                         Text(
-                            text = "Dismiss",
+                            text = stringResource(R.string.info_popup_dismiss),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )

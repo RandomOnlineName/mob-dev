@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -88,7 +89,7 @@ fun TunerDisplay(isValidNote: Boolean, note: Triple<String, Double, Double>, not
         val decimalPart = decimalFormater.format(note.second.toFloat())
 
         Text(
-            text = if (isValidNote) note.first else "Play Note",
+            text = if (isValidNote) note.first else stringResource(R.string.tuner_play_note),
             style = MaterialTheme.typography.displayLarge,
             fontFamily = FontFamily(Font(R.font.notomusic, FontWeight.Normal)),
             textAlign = TextAlign.Center,
@@ -98,7 +99,7 @@ fun TunerDisplay(isValidNote: Boolean, note: Triple<String, Double, Double>, not
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = if (!isValidNote) "—" else decimalPart,
+            text = if (!isValidNote) stringResource(R.string.tuner_no_note_symbol) else decimalPart,
             style = MaterialTheme.typography.labelLarge,
             color = if (!isValidNote) onSurfaceVariant
             else if (note.second.absoluteValue < noteForgiveness) MaterialTheme.colorScheme.primary
@@ -121,7 +122,13 @@ fun TunerDisplay(isValidNote: Boolean, note: Triple<String, Double, Double>, not
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    listOf("-0.50", "-0.25", "0.00", "+0.25", "+0.50").forEach { label ->
+                    listOf(
+                        stringResource(R.string.tuner_scale_m50),
+                        stringResource(R.string.tuner_scale_m25),
+                        stringResource(R.string.tuner_scale_000),
+                        stringResource(R.string.tuner_scale_p25),
+                        stringResource(R.string.tuner_scale_p50)
+                    ).forEach { label ->
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelSmall,
@@ -190,12 +197,12 @@ fun TunerDisplay(isValidNote: Boolean, note: Triple<String, Double, Double>, not
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "♭",
+                        stringResource(R.string.tuner_flat_symbol),
                         style = MaterialTheme.typography.labelSmall,
                         color = onSurfaceVariant.copy(alpha = 0.5f)
                     )
                     Text(
-                        "#",
+                        stringResource(R.string.tuner_sharp_symbol),
                         style = MaterialTheme.typography.labelSmall,
                         color = onSurfaceVariant.copy(alpha = 0.5f)
                     )

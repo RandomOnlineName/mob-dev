@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +40,7 @@ import uk.ac.cardiff.alex.testaudio.data.repo.Routine
 import uk.ac.cardiff.alex.testaudio.core.getNote
 import uk.ac.cardiff.alex.testaudio.core.getTemplatedTextAndNote
 import uk.ac.cardiff.alex.testaudio.core.noteNames
+import uk.ac.cardiff.alex.testaudio.R
 import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.math.max
@@ -163,7 +165,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                     return@update newState
                 }
             }, modifier = Modifier.size(20.dp, 15.dp), colors = ButtonColors(Color(0xFF00FF00), Color(0xFF00AA00), Color(0xFF00FF00), Color(0xFF00FF00))) {
-                Text("Debug Score Button")
+                Text(stringResource(R.string.practice_debug_score))
             }
             Row(
                 modifier = Modifier
@@ -187,7 +189,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                             MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "sec",
+                        text = stringResource(R.string.practice_seconds_label),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -208,7 +210,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = if (isRandom) "Random" else "Ordered",
+                        text = if (isRandom) stringResource(R.string.practice_mode_random) else stringResource(R.string.practice_mode_ordered),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -231,7 +233,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "score",
+                            text = stringResource(R.string.practice_score_label),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
@@ -270,7 +272,7 @@ fun PracticeScreen(routine: Routine, duration: Duration, isRandom: Boolean, reco
             )
 
             Text(
-                text = "Debug hint: ${noteNames[practiceScreenState.targetNoteNumber]}",
+                text = stringResource(R.string.practice_debug_hint, noteNames[practiceScreenState.targetNoteNumber]),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )

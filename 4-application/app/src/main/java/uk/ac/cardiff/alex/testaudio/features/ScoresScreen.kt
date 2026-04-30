@@ -18,11 +18,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import uk.ac.cardiff.alex.testaudio.R
 import uk.ac.cardiff.alex.testaudio.data.repo.Duration
 import uk.ac.cardiff.alex.testaudio.data.repo.Routine
 import uk.ac.cardiff.alex.testaudio.data.db.ScoreEntry
@@ -50,7 +52,7 @@ public fun ScoresScreen(routineViewModel: RoutineViewModel, scoreViewModel: Scor
     }
 
     RoutineScreenContainer(
-        title = "Scores",
+        title = stringResource(R.string.scores_title),
         routineState = routinesState,
         onRetry = routineViewModel::loadItems
     ) {
@@ -86,7 +88,7 @@ private fun RoutineScoreList(
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
-                                text = "attempts: ${latestScoreAndAttempts.second}",
+                                text = stringResource(R.string.scores_attempts, latestScoreAndAttempts.second),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -98,7 +100,7 @@ private fun RoutineScoreList(
                         ) {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text(
-                                    text = "Latest",
+                                    text = stringResource(R.string.scores_latest),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(horizontal = 8.dp)
@@ -107,7 +109,7 @@ private fun RoutineScoreList(
                                     text = buildAnnotatedString {
                                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                                             append(
-                                                "Score"
+                                                stringResource(R.string.scores_label_score)
                                             )
                                         }
                                         append(": ${latestScore.scoreTotal}")
@@ -120,7 +122,7 @@ private fun RoutineScoreList(
                                     text = buildAnnotatedString {
                                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                                             append(
-                                                "Duration"
+                                                stringResource(R.string.scores_label_duration)
                                             )
                                         }
                                         append(": ${Duration.entries.get(latestScore.scoreDurationOrdinal).optionsName}")
@@ -133,7 +135,7 @@ private fun RoutineScoreList(
                                     text = buildAnnotatedString {
                                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                                             append(
-                                                "Type"
+                                                stringResource(R.string.scores_label_type)
                                             )
                                         }
                                         append(": ${latestScore.scoreType}")
@@ -147,7 +149,7 @@ private fun RoutineScoreList(
                     }
                 } else {
                     Text(
-                        text = "No score yet",
+                        text = stringResource(R.string.scores_no_score),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
