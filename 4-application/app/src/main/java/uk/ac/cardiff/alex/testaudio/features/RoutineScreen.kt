@@ -38,10 +38,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import uk.ac.cardiff.alex.testaudio.Duration
-import uk.ac.cardiff.alex.testaudio.FormatedTemplateText
-import uk.ac.cardiff.alex.testaudio.Routine
-import uk.ac.cardiff.alex.testaudio.getTemplatedTextAndNote
+import uk.ac.cardiff.alex.testaudio.data.repo.Duration
+import uk.ac.cardiff.alex.testaudio.core.FormatedTemplateText
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.core.getTemplatedTextAndNote
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds

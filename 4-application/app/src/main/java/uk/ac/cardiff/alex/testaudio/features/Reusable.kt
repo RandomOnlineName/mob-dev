@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import uk.ac.cardiff.alex.testaudio.FormatedTemplateText
+import uk.ac.cardiff.alex.testaudio.core.FormatedTemplateText
 import uk.ac.cardiff.alex.testaudio.R
 
 fun getAnnotatedString(formatedText: FormatedTemplateText): AnnotatedString {

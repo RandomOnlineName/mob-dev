@@ -44,14 +44,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import uk.ac.cardiff.alex.testaudio.Duration
-import uk.ac.cardiff.alex.testaudio.Routine
-import uk.ac.cardiff.alex.testaudio.RoutineViewModel
-import uk.ac.cardiff.alex.testaudio.ScoreDatabaseViewModel
-import uk.ac.cardiff.alex.testaudio.ScoreEntry
+import uk.ac.cardiff.alex.testaudio.data.repo.Duration
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.data.db.ScoreEntry
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.RoutineViewModel
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.ScoreDatabaseViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

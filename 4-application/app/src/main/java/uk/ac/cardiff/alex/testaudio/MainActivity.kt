@@ -11,18 +11,38 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
+import kotlinx.coroutines.launch
+import uk.ac.cardiff.alex.testaudio.core.RecorderService
+import uk.ac.cardiff.alex.testaudio.data.datasource.RoutineAssetDataSource
+import uk.ac.cardiff.alex.testaudio.data.db.ScoreDatabase
+import uk.ac.cardiff.alex.testaudio.data.db.ScoreRepository
+import uk.ac.cardiff.alex.testaudio.data.repo.RecorderSettingsRepository
+import uk.ac.cardiff.alex.testaudio.data.repo.RoutineRepository
+import uk.ac.cardiff.alex.testaudio.data.repo.dataStore
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.FrequenciesViewModel
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.FrequenciesViewModelFactory
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.RoutineViewModel
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.ScoreDatabaseViewModel
+import uk.ac.cardiff.alex.testaudio.features.MicPermissionsErrorScreen
 import uk.ac.cardiff.alex.testaudio.ui.theme.TestAudioTheme
 
 enum class NavPage(val pageName: String, val icon: @Composable () -> Unit){
     TUNER_PAGE("tuner", { Icon(imageVector = Icons.Outlined.Mic, contentDescription = "tuner", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
     SCORE_PAGE("scores", { Icon(imageVector = Icons.Outlined.Assessment, contentDescription = "scores", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
     ROUTINES_PAGE("routines", { Icon(imageVector = Icons.Outlined.Checklist, contentDescription = "routines", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
+    SETTINGS_PAGE("settings", { Icon(imageVector = Icons.Outlined.Settings, contentDescription = "settings", tint = MaterialTheme.colorScheme.onSurfaceVariant) }),
     ROUTINE_PAGE("routine", {  }),
     PRACTICE_PAGE("practice", {  }),
     RESULTS_PAGE("summary", {  })
@@ -37,10 +57,25 @@ class MainActivity() : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val settingsDataStore: DataStore<Preferences> = applicationContext.dataStore
         val frequencyViewModel = ViewModelProvider(this,
-            FrequenciesViewModelFactory()
+            FrequenciesViewModelFactory(RecorderSettingsRepository(settingsDataStore))
         )[FrequenciesViewModel::class.java]
-        recorderService = RecorderService(frequencyViewModel, {hasAudioPermissions()}, {requestAudioPermissions()})
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    frequencyViewModel.settings.collect { preferences ->
+                        synchronized(recorderService.settings) {
+                            recorderService.refreshSettings(preferences)
+                        }
+                    }
+                }
+            }
+        }
+        recorderService = RecorderService(
+            frequencyViewModel,
+            { hasAudioPermissions() },
+            { requestAudioPermissions() })
 
         val dataSource: RoutineAssetDataSource = RoutineAssetDataSource(applicationContext)
         val repository: RoutineRepository = RoutineRepository(dataSource)
@@ -53,6 +88,10 @@ class MainActivity() : ComponentActivity() {
             ScoreDatabaseViewModel.Factory(ScoreRepository(scoreDatabase.scoreDao()))
         )[ScoreDatabaseViewModel::class.java]
 
+        setContentMainNavigationContent()
+    }
+
+    private fun setContentMainNavigationContent(){
         setContent {
             TestAudioTheme{
                 AppScaffold(rememberNavController(), recorderService, routineViewModel, scoreDatabaseModel, this::onPageChanged)
@@ -74,11 +113,22 @@ class MainActivity() : ComponentActivity() {
         if(route.startsWith(NavPage.SCORE_PAGE.pageName)){
             onStartScoresScreen(route)
         }
+        if(route.startsWith(NavPage.SETTINGS_PAGE.pageName)){
+            onStartSettingsScreen(route)
+        }
         if(route.startsWith(NavPage.ROUTINE_PAGE.pageName)){
             onStartRoutineScreen(route)
         }
         if(route.startsWith(NavPage.PRACTICE_PAGE.pageName)){
             onStartPracticeScreen(route)
+        }
+        if(recorderService.getViewModel().isPreventedByPermissions.value) {
+            recorderService.deactivate()
+            setContent {
+                TestAudioTheme {
+                    MicPermissionsErrorScreen({ requestAudioPermissions() })
+                }
+            }
         }
     }
     fun onStartTunerScreen(route: String){
@@ -88,6 +138,9 @@ class MainActivity() : ComponentActivity() {
         recorderService.deactivate()
     }
     fun onStartScoresScreen(route: String){
+        recorderService.deactivate()
+    }
+    fun onStartSettingsScreen(route: String){
         recorderService.deactivate()
     }
     fun onStartRoutineScreen(route: String){
@@ -117,6 +170,7 @@ class MainActivity() : ComponentActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             == PackageManager.PERMISSION_GRANTED) {
             Log.d(null, "Permissions already granted")
+            onMicPermissionGranted()
         } else {
             requestPermissions(permissionsToRequest, PERMISSION_CODE)
         }
@@ -124,8 +178,6 @@ class MainActivity() : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-
-        recorderService.activate()
 
         if(!hasAudioPermissions()){
             requestAudioPermissions()
@@ -138,16 +190,22 @@ class MainActivity() : ComponentActivity() {
         grantResults: IntArray,
         deviceId: Int
     ) {
-        if(requestCode == PERMISSION_CODE){
+        if(requestCode == PERMISSION_CODE && grantResults.isNotEmpty()){
+            Log.d("permissions", grantResults.joinToString(""))
             val resultIndex =  permissions.indexOf(Manifest.permission.RECORD_AUDIO)
             val permissionResult = grantResults[resultIndex]
             if (permissionResult == PackageManager.PERMISSION_GRANTED){
-                if(hasAudioPermissions())
-                    recorderService.awake()
+                onMicPermissionGranted()
             }
         }
     }
 
+    fun onMicPermissionGranted(){
+        if(hasAudioPermissions()) {
+            recorderService.awake()
+            setContentMainNavigationContent()
+        }
+    }
 
     override fun onPause() {
         super.onPause()

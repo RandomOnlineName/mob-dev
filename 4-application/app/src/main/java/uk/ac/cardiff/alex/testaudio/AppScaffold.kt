@@ -8,47 +8,30 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import uk.ac.cardiff.alex.testaudio.core.RecorderService
+import uk.ac.cardiff.alex.testaudio.data.db.ScoreEntry
+import uk.ac.cardiff.alex.testaudio.data.repo.Duration
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.RoutineViewModel
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.ScoreDatabaseViewModel
 import uk.ac.cardiff.alex.testaudio.features.PracticeScreen
 import uk.ac.cardiff.alex.testaudio.features.PracticeScreenState
 import uk.ac.cardiff.alex.testaudio.features.ResultsScreen
 import uk.ac.cardiff.alex.testaudio.features.RoutinePage
 import uk.ac.cardiff.alex.testaudio.features.RoutinesScreen
 import uk.ac.cardiff.alex.testaudio.features.ScoresScreen
+import uk.ac.cardiff.alex.testaudio.features.SettingsPage
 import uk.ac.cardiff.alex.testaudio.features.TunerScreen
 import java.util.Date
-
-@Composable
-fun OnLifecycleEvent(onEvent: (owner: LifecycleOwner, event: Lifecycle.Event) -> Unit) {
-    val eventHandler = rememberUpdatedState(onEvent)
-    val lifecycleOwner = rememberUpdatedState(LocalLifecycleOwner.current)
-
-    DisposableEffect(lifecycleOwner.value) {
-        val lifecycle = lifecycleOwner.value.lifecycle
-        val observer = LifecycleEventObserver { owner, event ->
-            eventHandler.value(owner, event)
-        }
-
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-        }
-    }
-}
 
 fun onClickRoutine(id: Int, navController: NavHostController){
     Log.d("routine-ui", "routine clicks " + id)
@@ -64,15 +47,17 @@ fun onStartRoutine(routine: Routine, duration: Duration, isRandom: Boolean, navC
 }
 
 fun onFinishedPracticeRoutine(navController: NavHostController, practiceScreenState: PracticeScreenState, scoreDatabase: ScoreDatabaseViewModel){
-    scoreDatabase.addScore(ScoreEntry(
-        uid = 0,
-        scoreTimestamp = Date.from(practiceScreenState.startTime),
-        routineId = practiceScreenState.activeRoutine.id,
-        scoreDurationOrdinal = practiceScreenState.durationSetting.ordinal,
-        scoreType = if (practiceScreenState.isRandom) "random" else "ordered",
-        scoreList = practiceScreenState.completedTimeStamps.map { instant -> (instant.toEpochMilli() - practiceScreenState.startTime.toEpochMilli()).toFloat()/1000.0f },
-        scoreTotal = practiceScreenState.completedTimeStamps.size
-    ))
+    scoreDatabase.addScore(
+        ScoreEntry(
+            uid = 0,
+            scoreTimestamp = Date.from(practiceScreenState.startTime),
+            routineId = practiceScreenState.activeRoutine.id,
+            scoreDurationOrdinal = practiceScreenState.durationSetting.ordinal,
+            scoreType = if (practiceScreenState.isRandom) "random" else "ordered",
+            scoreList = practiceScreenState.completedTimeStamps.map { instant -> (instant.toEpochMilli() - practiceScreenState.startTime.toEpochMilli()).toFloat() / 1000.0f },
+            scoreTotal = practiceScreenState.completedTimeStamps.size
+        )
+    )
     navController.navigate(NavPage.RESULTS_PAGE.pageName + "/" + practiceScreenState.activeRoutine.id) {
         popUpTo("${NavPage.PRACTICE_PAGE.pageName}/{routineId}/{durationOrdinal}/{isRandom}") {
             inclusive = true
@@ -85,7 +70,7 @@ fun navigateToResultsPage(routineId: Int, navController: NavHostController){
 }
 
 @Composable
-fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, changePageCallback: (String?) -> Unit, modifier: Modifier) {
+fun AppNavGraph(navController: NavHostController, recorderService: RecorderService, routineViewModel: RoutineViewModel, scoreDatabase: ScoreDatabaseViewModel, changePageCallback: (String?) -> Unit) {
     NavHost(navController, startDestination = NavPage.TUNER_PAGE.pageName) {
         composable(route = NavPage.TUNER_PAGE.pageName) {
             TunerScreen(recorderService)
@@ -101,6 +86,10 @@ fun AppNavGraph(navController: NavHostController, recorderService: RecorderServi
             ScoresScreen(routineViewModel, scoreDatabase, { routineId ->
                 navigateToResultsPage(routineId, navController)
             })
+        }
+
+        composable(route = NavPage.SETTINGS_PAGE.pageName) {
+            SettingsPage(recorderService.getViewModel())
         }
 
         composable(
@@ -144,7 +133,7 @@ fun AppScaffold(navController: NavHostController, recorderService: RecorderServi
 
     val currentScreen = navBackStackEntry?.destination?.route
 
-    val navOptions: List<NavPage> = listOf(NavPage.ROUTINES_PAGE, NavPage.SCORE_PAGE, NavPage.TUNER_PAGE)
+    val navOptions: List<NavPage> = listOf(NavPage.ROUTINES_PAGE, NavPage.SCORE_PAGE, NavPage.TUNER_PAGE, NavPage.SETTINGS_PAGE)
 
     Scaffold(modifier = Modifier.fillMaxSize())
     { innerPadding ->
@@ -166,7 +155,7 @@ fun AppScaffold(navController: NavHostController, recorderService: RecorderServi
                 }
             }
         }, modifier = Modifier.padding(0.dp, innerPadding.calculateTopPadding(), 0.dp, 0.dp)) { qwerty ->
-            AppNavGraph(navController, recorderService, routineViewModel, scoreDatabase, changePageCallback, Modifier.padding(qwerty))
+            AppNavGraph(navController, recorderService, routineViewModel, scoreDatabase, changePageCallback)
         }
     }
 }

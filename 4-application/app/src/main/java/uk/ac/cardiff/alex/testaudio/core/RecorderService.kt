@@ -1,31 +1,27 @@
-package uk.ac.cardiff.alex.testaudio
+package uk.ac.cardiff.alex.testaudio.core
 
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.AudioRecord.STATE_INITIALIZED
 import android.os.Process
-import android.util.Log
-import com.github.psambit9791.jdsp.signal.peaks.FindPeak
-import com.github.psambit9791.jdsp.signal.peaks.Peak
-import org.apache.commons.math3.complex.Complex
-import org.apache.commons.math3.stat.descriptive.moment.Mean
-import org.apache.commons.math3.stat.descriptive.moment.StandardDeviation
-import org.apache.commons.math3.transform.DftNormalization
-import org.apache.commons.math3.transform.FastFourierTransformer
-import org.apache.commons.math3.transform.TransformType
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.FrequenciesViewModel
+import uk.ac.cardiff.alex.testaudio.features.RecorderSettings
 import kotlin.math.abs
 
 class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermissionCallback: () -> Boolean, val requestPermissionsCallback: () -> Unit) {
     private var isThreadRunning: Boolean = false
     private var recordThread :Thread = Thread { transformThreadLoop() }
     private var recorder: AudioRecord? = null
-    private val fourierSize: Int = 1 shl 14
-    private val sampleCount: Int = (1 shl 13) * 3//the functions use two overlapping samples of fourierSize from within on sampleCount buffer
-    private val soundBuffer: ShortArray = ShortArray(sampleCount)
-    private val maxPeaks: Int = 32//maximum number of analysed frequencies before it is considered noise
+    var settings: RecorderSettings = viewModel.settings.value
+    private var fourierSize: Int = viewModel.settings.value.fourierSize//default: 1 shl 14
+    private var sampleCount: Int = viewModel.settings.value.sampleCount//default: (1 shl 13) * 3  desc: the functions use two overlapping samples of fourierSize from within on sampleCount buffer
+    private var soundBuffer: ShortArray = ShortArray(sampleCount)
+    private var maxPeaks: Int = viewModel.settings.value.maxPeaks//default: 32   desc: maximum number of analysed frequencies before it is considered noise
+    private var standardDeviationThreshold: Float = viewModel.settings.value.standardDeviationThreshold//default: 2f   desc: amount that peaks have to stand out in the signal
 
-    @SuppressLint("MissingPermission")//If the permissions callback functions then permissions will be check priory to using the microphone
+
+    @SuppressLint("MissingPermission")//If the permissions callback functions then permissions will be checked priory to using the microphone
     fun createRecorder(){
         if(!hasPermissionCallback.invoke()){
             throw IllegalStateException("create recorder was called before permissions were checked")
@@ -42,26 +38,42 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
         recorder = builder.build()//A warning is generated but permissions are checked beforehand through the callback
     }
 
+    fun refreshSettings(settings: RecorderSettings){
+        fourierSize = settings.fourierSize
+        sampleCount = settings.sampleCount
+        soundBuffer = ShortArray(sampleCount)
+        maxPeaks = settings.maxPeaks
+        standardDeviationThreshold = settings.standardDeviationThreshold
+        this.settings = settings
+    }
+
     fun activate() {
         synchronized(this) {
             if(viewModel.isRecordingActive.value)
                 return
             viewModel.setIsRecording(true)
             if(hasPermissionCallback.invoke()){
+                viewModel.isPreventedByPermissions.value = false
                 if(!canRecorderRun()){
                     createRecorder()
                 }
                 start()
+            }else{
+                viewModel.isPreventedByPermissions.value = true
             }
         }
     }
     fun awake() {
         synchronized(this) {
             if (viewModel.isRecordingActive.value && hasPermissionCallback.invoke()) {
+                viewModel.isPreventedByPermissions.value = false
                 if(!canRecorderRun()){
                     createRecorder()
                 }
                 start()
+            }
+            if (!hasPermissionCallback.invoke()) {
+                viewModel.isPreventedByPermissions.value = true
             }
         }
     }
@@ -104,7 +116,7 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
         if(recorder == null){
             return false
         }
-        if(recorder!!.state != AudioRecord.STATE_INITIALIZED){
+        if(recorder!!.state != STATE_INITIALIZED){
             return false
         }
         if(recorder!!.recordingState != AudioRecord.RECORDSTATE_RECORDING){
@@ -116,8 +128,19 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
     fun transformThreadLoop(){
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         while (isThreadRunning) {
-            if(getAudio()) {
-                viewModel.updateFrequency(analyseRecordedAudio(fourierSize, sampleCount, getRecorder().sampleRate,soundBuffer, maxPeaks))
+            synchronized(settings) {
+                if (getAudio()) {
+                    viewModel.updateFrequency(
+                        analyseRecordedAudio(
+                            fourierSize,
+                            sampleCount,
+                            getRecorder().sampleRate,
+                            soundBuffer,
+                            maxPeaks,
+                            standardDeviationThreshold
+                        )
+                    )
+                }
             }
         }
     }
@@ -126,6 +149,7 @@ class RecorderService(private val viewModel: FrequenciesViewModel, val hasPermis
         if(!canRecorderRun())
             return false
 
+        //samplesTaken is useful for debugging not used in final build since error cases generally return lists of 0 zeros for whatever reason
         val samplesTaken: Int = getRecorder().read(soundBuffer, 0, fourierSize, AudioRecord.READ_BLOCKING)
         if(soundBuffer.sumOf { item-> abs(item.toInt()) } == 0){
             resetRecorder()

@@ -1,26 +1,12 @@
-package uk.ac.cardiff.alex.testaudio
+package uk.ac.cardiff.alex.testaudio.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-
-@Serializable
-data class Routine(
-    val id: Int,
-    val title: String,
-    val description: String,
-    val template: String,
-    val count: Int,
-    val offsets: List<Int>
-)
-class RoutineRepository(val datasource: RoutineAssetDataSource) {
-    suspend fun loadRoutines(): List<Routine>{
-        return datasource.loadRoutines()
-    }
-}
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.data.repo.RoutineRepository
 
 data class RoutineViewModelState(
     var isLoaded: Boolean,

@@ -41,9 +41,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uk.ac.cardiff.alex.testaudio.Duration
-import uk.ac.cardiff.alex.testaudio.ScoreDatabaseViewModel
-import uk.ac.cardiff.alex.testaudio.ScoreEntry
+import uk.ac.cardiff.alex.testaudio.data.repo.Duration
+import uk.ac.cardiff.alex.testaudio.data.db.ScoreEntry
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.ScoreDatabaseViewModel
 
 private fun averageNoteTime(entry: ScoreEntry): Double {
     val list = entry.scoreList

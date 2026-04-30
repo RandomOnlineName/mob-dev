@@ -42,8 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import uk.ac.cardiff.alex.testaudio.Routine
-import uk.ac.cardiff.alex.testaudio.RoutineViewModel
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.ui.viewmodel.RoutineViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

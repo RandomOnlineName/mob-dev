@@ -1,6 +1,5 @@
 package uk.ac.cardiff.alex.testaudio.features
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,13 +32,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import uk.ac.cardiff.alex.testaudio.Duration
-import uk.ac.cardiff.alex.testaudio.FormatedTemplateText
-import uk.ac.cardiff.alex.testaudio.RecorderService
-import uk.ac.cardiff.alex.testaudio.Routine
-import uk.ac.cardiff.alex.testaudio.getNote
-import uk.ac.cardiff.alex.testaudio.getTemplatedTextAndNote
-import uk.ac.cardiff.alex.testaudio.noteNames
+import uk.ac.cardiff.alex.testaudio.data.repo.Duration
+import uk.ac.cardiff.alex.testaudio.core.FormatedTemplateText
+import uk.ac.cardiff.alex.testaudio.core.RecorderService
+import uk.ac.cardiff.alex.testaudio.data.repo.Routine
+import uk.ac.cardiff.alex.testaudio.core.getNote
+import uk.ac.cardiff.alex.testaudio.core.getTemplatedTextAndNote
+import uk.ac.cardiff.alex.testaudio.core.noteNames
 import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.math.max

@@ -1,4 +1,4 @@
-package uk.ac.cardiff.alex.testaudio
+package uk.ac.cardiff.alex.testaudio.core
 
 import android.util.Log
 import com.github.psambit9791.jdsp.signal.peaks.FindPeak
@@ -67,7 +67,7 @@ fun evaluateFundamental(freq: Double, peaks: IntArray, frequencies: DoubleArray,
 private data class FrequencyDTO(public var index: Int, public var frequency: Double, public var magnitude: Double, public var noteName: String, public var centsOff: Double) {
 }
 
-fun analyseRecordedAudio(fourierSize: Int, sampleCount: Int, sampleRate: Int, soundBuffer: ShortArray, maxPeaks: Int): Double{
+fun analyseRecordedAudio(fourierSize: Int, sampleCount: Int, sampleRate: Int, soundBuffer: ShortArray, maxPeaks: Int, standardDeviationThreshold: Float): Double{
     var realSoundBuffer: DoubleArray = DoubleArray(fourierSize)
     var realSoundBuffer2: DoubleArray = DoubleArray(fourierSize)
     soundBuffer.forEachIndexed { index, sh ->
@@ -125,9 +125,10 @@ fun analyseRecordedAudio(fourierSize: Int, sampleCount: Int, sampleRate: Int, so
     val out: Peak = peak.detectPeaks()
 
     val peaks: IntArray = out.filterByWidth(
-        out.filterByHeight(mean + sd * 2, null), 2.0, null
+        out.filterByHeight(mean + sd * standardDeviationThreshold, null), 2.0, null
     )
 
+    Log.d("peaks", "length: " + peaks.size.toString())
     if(peaks.size > maxPeaks){
         return Double.NaN;
     }
@@ -135,9 +136,6 @@ fun analyseRecordedAudio(fourierSize: Int, sampleCount: Int, sampleRate: Int, so
     val fundamentalEstimate: Double = findFundamentalFromFourier(fftFrequencyArray, fftDoubleArray, sampleRate, fourierSize)
     val fundamentalNote = getNote(fundamentalEstimate, false)
     var displayText = fundamentalNote.first + (if (fundamentalNote.second >= 0) "+" else "") + "%.2f".format(fundamentalNote.second) + "\n"
-    Log.d("", "length: " + peaks.size.toString())
-
-    Log.d("notes", displayText)
 
     return fundamentalEstimate;
 }
@@ -167,14 +165,7 @@ private fun findFundamentalFromPeaks(peaks: IntArray, frequencies: DoubleArray, 
             testFreq += binWidth/100
         }
     }
-    var peaksString: String = ""
-    for(peak in peaks){
-        peaksString += (frequencies[peak].toString() + ", ")
-    }
-    Log.d(
-        "fit",
-        "(" + bestFitFrequency.toString() + ", " + bestFitValue.toString() + ": " + peaks.size + " " + builder.toString()
-    )
+
     return bestFitFrequency
 }
 
@@ -184,7 +175,6 @@ private fun findFundamentalFromFourier(frequenciesArray: DoubleArray, magnitudes
 
     val standardDeviation: StandardDeviation = StandardDeviation()
     val sd: Double = standardDeviation.evaluate(magnitudesArray, mean)
-    Log.d("sd", sd.toString())
 
     val peak: FindPeak = FindPeak(magnitudesArray)
     val out: Peak = peak.detectPeaks()

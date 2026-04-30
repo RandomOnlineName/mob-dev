@@ -1,4 +1,4 @@
-package uk.ac.cardiff.alex.testaudio
+package uk.ac.cardiff.alex.testaudio.data.db
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -99,36 +99,5 @@ abstract class ScoreDatabase : RoomDatabase() {
                     "score_database"
                 ).build().also { INSTANCE = it }
             }
-    }
-}
-
-class ScoreDatabaseViewModel(
-    private val repository: ScoreRepository
-) : ViewModel() {
-
-    private val _scores = MutableStateFlow<List<ScoreEntry>>(emptyList())
-    val scores: StateFlow<List<ScoreEntry>> = _scores.asStateFlow()
-
-    fun loadScores() {
-        viewModelScope.launch {
-            repository.getScores()
-                .collect { _scores.value = it }
-        }
-    }
-
-    fun addScore(entry: ScoreEntry) {
-        viewModelScope.launch {
-            repository.insertScore(entry)
-        }
-    }
-
-    class Factory(private val repository: ScoreRepository) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(ScoreDatabaseViewModel::class.java)) {
-                @Suppress("UNCHECKED_CAST")
-                return ScoreDatabaseViewModel(repository) as T
-            }
-            throw IllegalArgumentException("Unknown ViewModel class")
-        }
     }
 }

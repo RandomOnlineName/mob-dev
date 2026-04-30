@@ -3,13 +3,11 @@
 
 Student ID: `c24029586`
 
-The user should be able to select a guitar based theory practice routine.
-Practice routines involve playing random or ordered notes on a scale, string, chord or bend. (eg: play the A on the D string).
-A guitar practice app that should identify which notes you're playing and should use it in a practice routine.
-The app should be able to track the time taken to play the notes of the practice routines and store the average.
-There will be gamification, to give a high score for how many rounds you completed and what the average time for each of them was in each routine. 
-This app will also be able to help the user tune their guitar. 
-I wanted to build this app because I am pretty bad at music theory on guitar and there are very few free apps to help with automatic practicing.
+I want to create an app that can help guitarist memorise music theory in an intuative way. When soloing or learning songs by ear, it is important to have an intuation of what notes are in the key you are playing and what they might sound like. Conventional methods of learning scale and keys are restricted to memorising the shape and order of notes. This will target players who know scales in theory but not intuatively. The user should be able to select a theory practice routine and play either random or ordered notes on a scale, string. (eg: play 1st of A major on the D string).
+This app should identify which notes you're playing and should use it automatically in the practice routine.
+The app should be able to track the time taken to play the notes as a stored score which will motivate the user to improve.
+This app will also be able to help the user tune their instrument because existing tuning apps restricts tunings or uclude adverts.
+I wanted to build this app because I am pretty bad at music theory on guitar and existing free apps cannot help with this.
 
 <!--
 
