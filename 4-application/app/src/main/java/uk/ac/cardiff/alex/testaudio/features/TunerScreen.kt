@@ -55,7 +55,7 @@ fun TunerScreen(recorderService: RecorderService) {
     val frequency = recorderService.getViewModel().estimateFrequency.collectAsStateWithLifecycle()
     val note = getNote(frequency.value, false)
     val isValidNote = !note.second.isNaN()
-    val noteForgiveness = 0.15f;
+    val noteForgiveness = 0.12f;
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
