@@ -78,24 +78,19 @@ fun getAnnotatedString(formatedText: FormatedTemplateText): AnnotatedString {
 @Composable
 fun PopupScreen() {
     var showPopup by remember { mutableStateOf(false) }
-    // Hint label above the icon
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Clickable info icon button
         InfoIconButton(onClick = { showPopup = true })
     }
 
-    // Overlay + popup
     if (showPopup) {
         InfoPopup(onDismiss = { showPopup = false })
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Circular icon button
-// ─────────────────────────────────────────────────────────────
 @Composable
 fun InfoIconButton(onClick: () -> Unit) {
     Box(
@@ -103,7 +98,7 @@ fun InfoIconButton(onClick: () -> Unit) {
             .size(64.dp)
             .shadow(elevation = 6.dp, shape = CircleShape)
             .clip(CircleShape)
-            //.background(Color(0xFF1565C0))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(
                 onClick = onClick
             ),
@@ -112,7 +107,7 @@ fun InfoIconButton(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Filled.Info,
             contentDescription = "Show info",
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(30.dp)
         )
     }
@@ -140,10 +135,9 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
-                    // Body text
                     Text(
                         text = "For the best results, you can use a digital interface or a good quality microphone. " +
-                                "The app will work but might be less reliable on a poor quality microphone\n" +
+                                "The app will work but might be less reliable on a poor quality microphone. Adjust the settings to get the best experience\n" +
                                 "warning: note identification drains battery power",
                         fontSize = 15.sp,
                         lineHeight = 23.sp,
@@ -153,7 +147,6 @@ fun InfoPopup(onDismiss: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Dismiss button
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier
@@ -161,14 +154,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     ) {
                         Text(
                             text = "Dismiss",
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
